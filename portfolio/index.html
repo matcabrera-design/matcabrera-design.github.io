@@ -19,6 +19,20 @@ header b{font-size:15px;letter-spacing:.02em} header span{font-size:13px;color:#
 .bar button{font:inherit;font-weight:700;border:1.5px solid var(--ink);background:transparent;border-radius:999px;width:42px;height:42px;cursor:pointer}
 .hint{text-align:center;font-size:12px;color:#666;padding:0 16px 14px}
 @media (orientation:landscape) and (max-height:500px){header{position:static} .track{min-height:auto} .pg{flex-basis:min(calc((100vh - 125px)*1.56),94vw)} header{padding:6px 16px} .hint{display:none} .bar{padding:2px 0 6px} .track{padding:8px 16px}}
+
+.hv,.pg .num{display:none}
+@media (orientation:portrait) and (max-width:760px){
+.track{display:block;overflow:visible;min-height:0;padding:10px 0 4px}
+.pg{width:100%;margin:0 0 22px;position:relative;scroll-margin-top:84px}
+.pg>img{display:none}
+.hv{display:block;position:relative;width:100%;aspect-ratio:928/1022;overflow:hidden;background:#ddd}
+.hv+.hv{margin-top:2px}
+.hv img{position:absolute;top:0;height:100%;width:auto;max-width:none;box-shadow:none}
+.hv.l img{left:0}.hv.r img{right:0}
+.pg .num{display:block;font-size:11px;letter-spacing:.14em;color:#777;padding:6px 16px 0}
+.bar{position:sticky;bottom:0;background:rgba(239,235,228,.94);backdrop-filter:blur(6px);padding:8px 0;border-top:1px solid #d8d2c8;z-index:6}
+.pg>.hs{display:none}
+.hint{display:none}}
 </style></head><body>
 <header><div><b>MATÍAS CABRERA</b><br><span>Diseñador de indumentaria Sr. · Portfolio 2026</span></div>
 <div class="btns"><a class="alt" href="Portfolio_Matias_Cabrera_2026.pdf" download>PDF</a><a href="mailto:matcabreradesign@gmail.com">Contacto</a></div></header>
@@ -65,9 +79,16 @@ header b{font-size:15px;letter-spacing:.02em} header span{font-size:13px;color:#
 <p class="hint">Deslizá para pasar de página · girá el celular para verlo más grande</p>
 <script>
 const t=document.getElementById('t'),ps=[...t.children],c=document.getElementById('c');
-function cur(){let m=t.scrollLeft+t.clientWidth/2,b=0,d=1e9;ps.forEach((p,i)=>{let x=p.offsetLeft+p.offsetWidth/2,dd=Math.abs(x-m);if(dd<d){d=dd;b=i}});return b}
-function go(i){i=Math.max(0,Math.min(ps.length-1,i));t.scrollTo({left:ps[i].offsetLeft-(t.clientWidth-ps[i].offsetWidth)/2,behavior:'smooth'})}
-t.addEventListener('scroll',()=>{c.textContent=(cur()+1)+' / 37'},{passive:true});
+const V=()=>matchMedia('(orientation:portrait) and (max-width:760px)').matches;
+ps.forEach((p,n)=>{const im=p.querySelector('img');
+  const mk=k=>{const d=document.createElement('div');d.className='hv '+k;const i=document.createElement('img');i.src=im.getAttribute('src');i.alt=im.alt;i.loading=n<2?'eager':'lazy';i.decoding='async';d.appendChild(i);return d};
+  const L=mk('l'),R=mk('r');
+  p.querySelectorAll('.hs').forEach(a=>{const b=a.cloneNode(true);const l=parseFloat(a.style.left||3),w=45;b.style.left=(3/0.58)+'%';b.style.width=(w/0.58)+'%';b.style.height='10%';b.onclick=e=>{e.preventDefault();go(+a.dataset.go-1)};L.appendChild(b)});
+  const num=document.createElement('span');num.className='num';num.textContent=String(n+1).padStart(2,'0')+' / 37';
+  p.append(num,L,R)});
+function cur(){if(V()){let b=0;ps.forEach((p,i)=>{if(p.getBoundingClientRect().top<innerHeight*0.45)b=i});return b}let m=t.scrollLeft+t.clientWidth/2,b=0,d=1e9;ps.forEach((p,i)=>{let x=p.offsetLeft+p.offsetWidth/2,dd=Math.abs(x-m);if(dd<d){d=dd;b=i}});return b}
+function go(i){i=Math.max(0,Math.min(ps.length-1,i));if(V()){ps[i].scrollIntoView({behavior:'smooth',block:'start'});return}t.scrollTo({left:ps[i].offsetLeft-(t.clientWidth-ps[i].offsetWidth)/2,behavior:'smooth'})}
+const upd=()=>{c.textContent=(cur()+1)+' / 37'};t.addEventListener('scroll',upd,{passive:true});addEventListener('scroll',upd,{passive:true});
 pv.onclick=()=>go(cur()-1);nx.onclick=()=>go(cur()+1);
 document.querySelectorAll('.hs').forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.dataset.go-1)});
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur()+1);if(e.key==='ArrowLeft')go(cur()-1)});
