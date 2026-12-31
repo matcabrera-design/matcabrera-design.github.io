@@ -360,6 +360,20 @@ animation:glint 1.8s ease-in-out infinite;mix-blend-mode:screen}
 .wide-car .row>.g img{height:100%;width:auto;max-width:100%;object-fit:contain}
 .pair{align-items:start}
 .wide-car .row>.g.win{box-shadow:.45rem .45rem 0 var(--red)}
+
+/* v9 · celular: cinta de imágenes en movimiento continuo (diseño textil y estampas centrales) */
+.mqv{display:none}
+@keyframes mqrun{to{transform:translateX(-50%)}}
+@media (max-width:700px){
+#textil .has-mq,#centrales .has-mq{display:none!important}
+.mqv{display:block;overflow:hidden;padding:.3rem 0 1.4rem;margin:0 calc(var(--pad)*-1);-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mqt{display:flex;width:max-content;animation:mqrun var(--dur,20s) linear infinite}
+.mqv:active .mqt{animation-play-state:paused}
+.mqt>.g{flex:none;margin-right:1rem;opacity:1!important;translate:none!important;rotate:0deg!important}
+.mqt>.g img{height:min(44svh,21rem);width:auto;max-width:none;display:block}
+.mqt>.g figcaption{max-width:100%}
+}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){.mqv{overflow-x:auto}.mqt{animation:none}}
 </style>
 </head>
 <body class="no-js">
@@ -383,7 +397,7 @@ animation:glint 1.8s ease-in-out infinite;mix-blend-mode:screen}
    <p class="sub lc">diseño de indumentaria, estampas e identidad</p>
    <p class="lead">Más de <mark>10 años</mark> llevando colecciones de la idea a la producción: investigación de tendencias, estampas, fichas técnicas, marca y campaña.</p>
    <div class="ctas"><a class="btn y" href="#textil">Ver trabajos ↓</a><a class="btn" href="#contacto">Contacto</a>
-   <a class="btn b" href="https://matcabrera-design.github.io/portfolio/Portfolio_Matias_Cabrera_2026.pdf" target="_blank" rel="noopener">Portfolio PDF ↗</a></div>
+   <a class="btn b" href="https://matcabrera-design.github.io/portfolio/Portfolio_Matias_Cabrera_2027.pdf" target="_blank" rel="noopener">Portfolio PDF ↗</a></div>
   </div>
   <div class="stack" aria-hidden="true">
    <div class="win w1"><div class="wbar"><i></i><i></i><i></i><span>flower_maze.jpg</span><b>+</b></div><img src="img/60ba3780a95c3bea9d6cf7b3954583a6.jpg" alt=""></div>
@@ -506,7 +520,7 @@ $$('video[data-src]').forEach(v=>vo.observe(v));
 // visor de imágenes
 const lb=$('.lb'),li=$('img',lb),lp=$('p',lb);let list=[],i=0,last;
 const show=k=>{i=(k+list.length)%list.length;const b=list[i];li.src=b.dataset.full;li.alt=b.dataset.cap||'';lp.textContent=b.dataset.cap||''};
-const open=b=>{last=b;if(b.dataset.book){list=b.dataset.book.split(',').map((u,k)=>({dataset:{full:u,cap:'Lookbook Midnight Essence · '+(k+1)+' / 36'}}))}else{const art=b.closest('.proj')||document;list=$$('.zoom',art).filter(x=>!x.dataset.book)}lb.hidden=false;requestAnimationFrame(()=>lb.classList.add('open'));show(b.dataset.book?0:list.indexOf(b));$('.x',lb).focus();document.body.style.overflow='hidden'};
+const open=b=>{last=b;if(b.dataset.book){list=b.dataset.book.split(',').map((u,k)=>({dataset:{full:u,cap:'Lookbook Midnight Essence · '+(k+1)+' / 36'}}))}else{const art=b.closest('.proj')||document;list=$$('.zoom',art).filter(x=>!x.dataset.book&&!x.closest('.mqv'))}lb.hidden=false;requestAnimationFrame(()=>lb.classList.add('open'));show(b.dataset.book?0:list.indexOf(b));$('.x',lb).focus();document.body.style.overflow='hidden'};
 const close=()=>{lb.classList.remove('open');setTimeout(()=>lb.hidden=true,250);document.body.style.overflow='';last&&last.focus()};
 $$('.zoom').forEach(b=>b.addEventListener('click',()=>open(b)));
 $('.x',lb).onclick=close;$('.pv',lb).onclick=()=>show(i-1);$('.nx',lb).onclick=()=>show(i+1);
@@ -520,6 +534,15 @@ lay();dk.parentNode.querySelector('.dn').onclick=()=>go(1);dk.parentNode.querySe
 dk.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 let x0=null;dk.addEventListener('pointerdown',e=>{x0=e.clientX});dk.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){go(dx<0?1:-1)}});
 dk.querySelectorAll('.zoom').forEach(z=>z.addEventListener('click',e=>{if(!z.closest('.g').style.zIndex||+z.closest('.g').style.zIndex<n){e.stopImmediatePropagation();go(1)}},true))});
+// celular: cinta de imágenes (diseño textil y estampas centrales)
+$$('#textil .lead .pair,#centrales .lead .pair,#textil .grp:not(.car):not(.g-deck) .row,#centrales .grp:not(.car):not(.g-deck) .row').forEach(r=>{
+ const it=$$(':scope>.g',r);if(it.length<2||r.querySelector('video'))return;
+ r.classList.add('has-mq');const v=document.createElement('div');v.className='mqv';const tr=document.createElement('div');tr.className='mqt';
+ tr.style.setProperty('--dur',Math.max(14,it.length*7)+'s');
+ for(let rep=0;rep<2;rep++)it.forEach(g=>{const c=g.cloneNode(true);c.classList.remove('lead-img','reveal');c.classList.add('in');
+  const z=c.querySelector('.zoom');if(z){z.tabIndex=-1;z.addEventListener('click',()=>g.querySelector('.zoom').click())}
+  if(rep)c.setAttribute('aria-hidden','true');tr.appendChild(c)});
+ v.appendChild(tr);r.after(v)});
 let sx=null;lb.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
 lb.addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(i+(d<0?1:-1));sx=null});
 })();
